@@ -58,23 +58,25 @@ full commit. The Makefile has no `UV` override; the helper finds uv on `PATH`.
 
 The dated nightly in rust-toolchain.toml uses Polonius Alpha through
 `-Zpolonius=next`. See [the borrow-checker policy](polonius.md). Cargo defaults
-and development Make targets also select `-Zthreads=8` and
-`-Zcodegen-backend=cranelift`. On Linux, clang invokes `mold`. The Linux Cargo
-table repeats every development flag because target flags replace build flags.
-The pinned nightly supports a new build directory layout that cargo-llvm-cov
-0.8.4 does not scan. `build-dir-new-layout = false` retains conventional object
-paths until coverage tooling supports that layout. The template's optional
-`embed-metadata` setting is not needed here.
+and development Make targets also select `-Zthreads=8` and the default LLVM
+backend; Cranelift is not part of the build standard (concordat ADR-0004,
+review due May 2027) and `make install-cranelift` remains for opting in. On
+Linux, clang invokes `mold`. The Linux Cargo table repeats every development
+flag because target flags replace build flags. The pinned nightly supports a
+new build directory layout that cargo-llvm-cov 0.8.4 does not scan.
+`build-dir-new-layout = false` retains conventional object paths until coverage
+tooling supports that layout. `embed-metadata = false` stores only the metadata
+dependants need.
 
 Assigning RUSTFLAGS replaces Cargo's configured flags. Make preserves inherited
 RUSTFLAGS in `RUST_FLAGS` and adds warnings, Polonius, and the lane's own
-flags. Coverage deliberately omits the development backend and frontend flags,
+flags. Coverage deliberately omits the development frontend and linker flags,
 uses LLVM and lld. Do not set `CARGO_PROFILE_DEV_CODEGEN_BACKEND`: that
 reintroduces the removed unstable Cargo profile feature. An inherited backend
 flag can defeat that selection: run coverage from an environment without
-development-only RUSTFLAGS. Whitaker omits development backend flags for its
-own compiler. Release builds retain Polonius and use the pinned nightly,
-omitting development backend and linker flags.
+development-only RUSTFLAGS. Whitaker runs with the development flags. Release
+builds retain Polonius and use the pinned nightly, omitting development backend
+and linker flags.
 
 ## Tests and coverage
 
