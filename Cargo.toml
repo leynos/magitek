@@ -2,11 +2,16 @@
 name = "magitek"
 version = "0.1.0"
 edition = "2024"
+publish = false
 description = "Bounded async ACP host library"
 repository = "https://github.com/leynos/magitek"
 readme = "README.md"
 keywords = ["agents", "llm", "acp"]
 categories = ["development-tools"]
+
+[profile.dev]
+incremental = false
+debug = 0
 
 [dependencies]
 
