@@ -104,12 +104,10 @@ tests are introduced. See [baseline provenance](baseline-provenance.md).
 `make coverage` requires nextest and writes lcov.info using LLVM and lld. The
 current empty library has no executable production statements, so its report is
 not a product-coverage claim. The imported fixture separately verifies that
-real executable code produces non-zero function coverage, and a negative
-control forces a backend that cannot instrument so the run fails instead of
-leaving an empty report. Hosted lanes run UI tests before
-`scripts/exclude-ui-targets.sh` narrows nextest's default profile. That helper
-retains target sources, is idempotent, and rejects conflicting filters. Run it
-only in disposable CI checkouts.
+real executable code produces non-zero function coverage. Hosted lanes run UI
+tests before `scripts/exclude-ui-targets.sh` narrows nextest's default profile.
+That helper retains target sources, is idempotent, and rejects conflicting
+filters. Run it only in disposable CI checkouts.
 
 ## Formatting and documentation
 
