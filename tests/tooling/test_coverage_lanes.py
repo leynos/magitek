@@ -114,10 +114,7 @@ build-dir-new-layout = false
 fn covered() { assert_eq!(lane_probe::answer(), 42, "Fixture answer must be 42"); }
 """,
         )
-        sysroot = self.run_command("rustc", "--print", "sysroot").stdout.strip()
-        host = self.run_command("rustc", "-vV").stdout.split("host: ")[1].split()[0]
-        linker_dir = f"{sysroot}/lib/rustlib/{host}/bin/gcc-ld"
-        self.env["PATH"] = linker_dir + ":" + self.env["PATH"]
+        self._put_rust_linker_on_path()
         # Instrumenting the fixture compiles it from scratch, so a cold build
         # can outlast the harness's one-minute default while compiler admission
         # queues it behind unrelated work. Keep the run bounded, but wide enough
@@ -133,3 +130,48 @@ fn covered() { assert_eq!(lane_probe::answer(), 42, "Fixture answer must be 42")
             r"(?m)^FNDA:[1-9]\d*,",
             "The public coverage route must produce instrumented data",
         )
+
+    def test_coverage_denies_compiler_warnings(self):
+        """Refuse to measure coverage for code that triggers a rustc warning."""
+        self.write(
+            "src/lib.rs",
+            "//! Coverage fixture with a plain rustc warning.\n"
+            "pub fn answer() -> u32 {\n"
+            "    let unused_binding = 1;\n"
+            "    42\n"
+            "}\n",
+        )
+        self.write(
+            "src/main.rs",
+            "//! Mirror the application coverage boundary.\n"
+            "fn main() { std::hint::black_box(lane_probe::answer()); }\n",
+        )
+        self.probe(
+            "ordinary",
+            """//! Exercise instrumented library code.
+#[test]
+fn covered() { assert_eq!(lane_probe::answer(), 42, "Fixture answer must be 42"); }
+""",
+        )
+        self._put_rust_linker_on_path()
+        refused = self.make(
+            "coverage",
+            "CHECK_COVERAGE_TOOLS=true",
+            command=CommandOptions(expected="failure", timeout=COMPILE_TIMEOUT),
+        )
+        self.assertIn(
+            "unused_variables",
+            refused.stdout,
+            "The refusal must name the denied warning, not an unrelated failure",
+        )
+        self.assertFalse(
+            (self.repo / "lcov.info").exists(),
+            "Coverage that denies warnings must not write a report",
+        )
+
+    def _put_rust_linker_on_path(self):
+        """Expose the toolchain's bundled lld, as the coverage lane's host does."""
+        sysroot = self.run_command("rustc", "--print", "sysroot").stdout.strip()
+        host = self.run_command("rustc", "-vV").stdout.split("host: ")[1].split()[0]
+        linker_dir = f"{sysroot}/lib/rustlib/{host}/bin/gcc-ld"
+        self.env["PATH"] = linker_dir + ":" + self.env["PATH"]

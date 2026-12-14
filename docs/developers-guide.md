@@ -59,13 +59,16 @@ full commit. The Makefile has no `UV` override; the helper finds uv on `PATH`.
 The dated nightly in rust-toolchain.toml uses Polonius Alpha, its default
 borrow checker, so no flag selects it. See
 [the borrow-checker policy](polonius.md). Cargo defaults and development Make
-targets also select `-Zthreads=8` and the default LLVM backend. On Linux, clang
-invokes `mold`. The Linux Cargo table repeats every development flag because
-target flags replace build flags. The pinned nightly supports a new build
-directory layout that cargo-llvm-cov 0.8.4 does not scan.
-`build-dir-new-layout = false` retains conventional object paths until coverage
-tooling supports that layout. `embed-metadata = false` stores only the metadata
-dependants need.
+targets also select `-Zthreads=8` and the default LLVM backend. Cranelift is
+not supported in the build standard: that is the repository owner's standing
+ruling of 14 November 2026, recorded in
+[ADR 0003](adrs/adr-0003-drop-cranelift-from-the-build-standard.md), with the
+review due in May 2027. On Linux, clang invokes `mold`. The Linux Cargo table
+repeats every development flag because target flags replace build flags. The
+pinned nightly supports a new build directory layout that cargo-llvm-cov 0.8.4
+does not scan. `build-dir-new-layout = false` retains conventional object paths
+until coverage tooling supports that layout. `embed-metadata = false` stores
+only the metadata dependants need.
 
 Assigning RUSTFLAGS replaces Cargo's configured flags. Make preserves inherited
 RUSTFLAGS in `RUST_FLAGS` and adds warnings and the lane's own flags. Coverage
