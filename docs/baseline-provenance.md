@@ -43,11 +43,10 @@ No additional tests duplicate the imported suite. The coverage fixture uses the
 adopted template's development rustflags. Coverage replaces those flags to
 select LLVM; no unstable Cargo profile override is retained. Empty-library
 coverage is not evidence of protocol behaviour; the fixture supplies the
-non-zero instrumentation check. The plan's backend-error control is new to this
-import because neither reference repository seeds one: a second fixture forces
-the Cranelift backend into an instrumented run and requires the failure, so an
-empty report cannot pass as clean coverage. Every lane fixture compiles a crate
-from scratch and so shares the host's compiler-admission queue; their bound is
+non-zero instrumentation check. (The plan's backend-error control, a second
+fixture that forced the Cranelift backend into an instrumented run, was removed
+when the estate dropped Cranelift.) Every lane fixture compiles a crate from
+scratch and so shares the host's compiler-admission queue; their bound is
 widened beyond the imported value because a single coverage lane spent 479
 seconds waiting for a slot, while a hung lane still exceeds the bound.
 

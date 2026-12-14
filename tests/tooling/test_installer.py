@@ -3,8 +3,7 @@
 The script backs `make install-build-tools`. A locally served, checksummed
 archive and fake `curl`, `uname` and `rustup` commands keep the test off the
 network and away from the host toolchain, while the assertions still cover the
-installed layout, the Cranelift repair diagnostic and the missing-`rustup`
-diagnostic.
+installed layout and the missing-`rustup` diagnostic.
 """
 
 import hashlib
@@ -17,7 +16,7 @@ from support import CommandOptions, RepositoryTest
 MOLD_VERSION = "9.9.9"
 ARCHIVE = f"mold-{MOLD_VERSION}-x86_64-linux.tar.gz"
 TOOLCHAIN = "nightly-2026-11-12"
-COMPONENTS = "clippy,llvm-tools-preview,rustc-codegen-cranelift-preview,rustfmt"
+COMPONENTS = "clippy,llvm-tools-preview,rustfmt"
 
 
 class InstallerTests(RepositoryTest):
@@ -96,31 +95,6 @@ cp "{self.archive}" "$out"
             f"--component {COMPONENTS}",
             recorded,
             "The installer must request every pinned component",
-        )
-
-    def test_cranelift_target_requests_the_pinned_component(self) -> None:
-        """`make install-cranelift` adds the backend for the pinned toolchain."""
-        self.make("install-cranelift", command=CommandOptions(timeout=60))
-        self.assertIn(
-            f"component add rustc-codegen-cranelift-preview --toolchain {TOOLCHAIN}",
-            self.recorded(),
-            "The Cranelift target must name the component and the toolchain",
-        )
-        self.assertFalse(
-            (self.repo / "prefix").exists(),
-            "Installing the backend must not download the linker",
-        )
-
-    def test_cranelift_failure_names_the_repair_target(self) -> None:
-        """A refused component install points at the target that retries it."""
-        self.write("bin/rustup", "#!/bin/sh\nexit 1\n", executable=True)
-        result = self.make(
-            "install-cranelift", command=CommandOptions(expected="failure")
-        )
-        self.assertIn(
-            "retry with: make install-cranelift",
-            result.stdout,
-            "The failure must name the target that retries the install",
         )
 
     def test_missing_rustup_fails_with_its_diagnostic(self) -> None:
