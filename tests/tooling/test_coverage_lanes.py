@@ -81,16 +81,26 @@ class CoverageLaneTests(LaneFixture):
 
     def test_coverage_overrides_the_development_flags(self):
         """Produce instrumented coverage despite the development rustflags."""
+        # The development rustflags carry a sentinel cfg, through both the Cargo
+        # configuration and the Makefile's development flags, and the fixture
+        # refuses to compile when it is set, so coverage that inherits either
+        # fails instead of passing on the positive assertion alone.
+        sentinel = "--cfg=development_flags_leaked"
         self.write(
             ".cargo/config.toml",
             """[build]
-rustflags = ["-Zthreads=8"]
+rustflags = ["-Zthreads=8", "--cfg=development_flags_leaked"]
 [unstable]
 build-dir-new-layout = false
 """,
         )
         self.write(
-            "src/lib.rs", "//! Coverage fixture.\npub fn answer() -> u32 { 42 }\n"
+            "src/lib.rs",
+            "//! Coverage fixture.\n"
+            "#![allow(unexpected_cfgs)]\n"
+            "#[cfg(development_flags_leaked)]\n"
+            'compile_error!("development rustflags leaked into the coverage build");\n'
+            "pub fn answer() -> u32 { 42 }\n",
         )
         self.write(
             "src/main.rs",
@@ -115,6 +125,7 @@ fn covered() { assert_eq!(lane_probe::answer(), 42, "Fixture answer must be 42")
         self.make(
             "coverage",
             "CHECK_COVERAGE_TOOLS=true",
+            f"DEV_CODEGEN_FLAGS=-Zthreads=8 {sentinel}",
             command=CommandOptions(timeout=COMPILE_TIMEOUT),
         )
         self.assertRegex(
