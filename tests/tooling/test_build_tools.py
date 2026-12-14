@@ -47,7 +47,7 @@ class BuildToolsTests(RepositoryTest):
         """Fake only the queries accepted by a read-only preflight."""
         channel = "nightly-2026-11-12" if toolchain else "stable"
         components = installed or (
-            "clippy\nllvm-tools\nrustc-codegen-cranelift\nrustfmt"
+            "clippy\nllvm-tools\nrustfmt"
             if component
             else "rustfmt"
         )
@@ -210,25 +210,6 @@ echo cargo >> calls
             sorted(set(self.calls())),
             ["cargo", "clang", "ld.lld"],
             "A coverage check must invoke its linkers and the runner only",
-        )
-
-    def test_coverage_only_does_not_require_the_cranelift_component(self) -> None:
-        """Coverage builds with LLVM, so the backend is not a coverage tool."""
-        self.rustup(installed="clippy\nllvm-tools\nrustfmt")
-        coverage = self.make("check-coverage-tools")
-        self.assertNotIn(
-            "rustc-codegen-cranelift",
-            coverage.stdout,
-            "A coverage check must not require the Cranelift backend",
-        )
-        full = self.make(
-            "check-rust-toolchain",
-            command=CommandOptions(expected="failure"),
-        )
-        self.assertIn(
-            "component rustc-codegen-cranelift-preview is not installed",
-            full.stdout,
-            "The full check must still require every pinned component",
         )
 
     def test_unknown_mode_and_extra_arguments_are_usage_errors(self) -> None:

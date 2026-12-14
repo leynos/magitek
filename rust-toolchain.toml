@@ -5,6 +5,5 @@ channel = "nightly-2026-11-12"
 components = [
   "clippy",
   "llvm-tools-preview",
-  "rustc-codegen-cranelift-preview",
   "rustfmt",
 ]

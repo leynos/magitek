@@ -9,8 +9,8 @@ configuration loading, authorization, storage, and process lifecycle.
 
 Run `make install-build-tools` to explicitly install the pinned Rust toolchain,
 its components, and the checksum-verified Linux `mold` release under
-`BUILD_TOOLS_PREFIX` (default `~/.local`). `make install-cranelift` repairs
-only the backend. Installation is separate from validation:
+`BUILD_TOOLS_PREFIX` (default `~/.local`). Installation is separate from
+validation:
 
 ```sh
 make check-build-tools
@@ -56,27 +56,28 @@ full commit. The Makefile has no `UV` override; the helper finds uv on `PATH`.
 
 ## Compiler and linker policy
 
-The dated nightly in rust-toolchain.toml uses Polonius Alpha through
-`-Zpolonius=next`. See [the borrow-checker policy](polonius.md). Cargo defaults
-and development Make targets also select `-Zthreads=8` and the default LLVM
-backend; Cranelift is not part of the build standard (concordat ADR-0004,
-review due May 2027) and `make install-cranelift` remains for opting in. On
-Linux, clang invokes `mold`. The Linux Cargo table repeats every development
-flag because target flags replace build flags. The pinned nightly supports a
-new build directory layout that cargo-llvm-cov 0.8.4 does not scan.
-`build-dir-new-layout = false` retains conventional object paths until coverage
-tooling supports that layout. `embed-metadata = false` stores only the metadata
-dependants need.
+The dated nightly in rust-toolchain.toml uses Polonius Alpha, its default
+borrow checker, so no flag selects it. See
+[the borrow-checker policy](polonius.md). Cargo defaults and development Make
+targets also select `-Zthreads=8` and the default LLVM backend. Cranelift is
+not supported in the build standard: that is the repository owner's standing
+ruling of 14 November 2026, recorded in
+[ADR 0003](adrs/adr-0003-drop-cranelift-from-the-build-standard.md), with the
+review due in May 2027. On Linux, clang invokes `mold`. The Linux Cargo table
+repeats every development flag because target flags replace build flags. The
+pinned nightly supports a new build directory layout that cargo-llvm-cov 0.8.4
+does not scan. `build-dir-new-layout = false` retains conventional object paths
+until coverage tooling supports that layout. `embed-metadata = false` stores
+only the metadata dependants need.
 
 Assigning RUSTFLAGS replaces Cargo's configured flags. Make preserves inherited
-RUSTFLAGS in `RUST_FLAGS` and adds warnings, Polonius, and the lane's own
-flags. Coverage deliberately omits the development frontend and linker flags,
-uses LLVM and lld. Do not set `CARGO_PROFILE_DEV_CODEGEN_BACKEND`: that
-reintroduces the removed unstable Cargo profile feature. An inherited backend
-flag can defeat that selection: run coverage from an environment without
-development-only RUSTFLAGS. Whitaker runs with the development flags. Release
-builds retain Polonius and use the pinned nightly, omitting development backend
-and linker flags.
+RUSTFLAGS in `RUST_FLAGS` and adds warnings and the lane's own flags. Coverage
+deliberately omits the development frontend and linker flags, uses LLVM and
+lld. Do not set `CARGO_PROFILE_DEV_CODEGEN_BACKEND`: that reintroduces the
+removed unstable Cargo profile feature. Run coverage from an environment
+without development-only RUSTFLAGS. Whitaker runs with the development flags.
+Release builds use the pinned nightly, omitting the development frontend and
+linker flags.
 
 ## Tests and coverage
 
@@ -106,12 +107,10 @@ tests are introduced. See [baseline provenance](baseline-provenance.md).
 `make coverage` requires nextest and writes lcov.info using LLVM and lld. The
 current empty library has no executable production statements, so its report is
 not a product-coverage claim. The imported fixture separately verifies that
-real executable code produces non-zero function coverage, and a negative
-control forces a backend that cannot instrument so the run fails instead of
-leaving an empty report. Hosted lanes run UI tests before
-`scripts/exclude-ui-targets.sh` narrows nextest's default profile. That helper
-retains target sources, is idempotent, and rejects conflicting filters. Run it
-only in disposable CI checkouts.
+real executable code produces non-zero function coverage. Hosted lanes run UI
+tests before `scripts/exclude-ui-targets.sh` narrows nextest's default profile.
+That helper retains target sources, is idempotent, and rejects conflicting
+filters. Run it only in disposable CI checkouts.
 
 ## Formatting and documentation
 

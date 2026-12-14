@@ -22,6 +22,9 @@
   adoption gates.
 - [ADR 0002](adrs/adr-0002-support-application-owned-acp-host-ports.md) –
   application-owned ports, provisional adapters, and later qualification.
+- [ADR 0003](adrs/adr-0003-drop-cranelift-from-the-build-standard.md) –
+  Cranelift is not part of the build standard; LLVM is the backend, with the
+  decision due for review in May 2027.
 
 ## Contract artefacts
 
