@@ -3,7 +3,8 @@
 The script backs `make install-build-tools`. A locally served, checksummed
 archive and fake `curl`, `uname` and `rustup` commands keep the test off the
 network and away from the host toolchain, while the assertions still cover the
-installed layout and the missing-`rustup` diagnostic.
+installed layout, the rejected-argument usage error and the missing-`rustup`
+diagnostic.
 """
 
 import hashlib
@@ -95,6 +96,27 @@ cp "{self.archive}" "$out"
             f"--component {COMPONENTS}",
             recorded,
             "The installer must request every pinned component",
+        )
+
+    def test_removed_cranelift_argument_is_rejected_without_installing(self) -> None:
+        """The retired `--cranelift-only` argument fails before any install."""
+        result = self.run_command(
+            "scripts/install-build-tools.sh",
+            "--cranelift-only",
+            options=CommandOptions(expected="failure", timeout=60),
+        )
+        self.assertIn(
+            "usage:",
+            result.stdout,
+            "A rejected argument must print the usage line",
+        )
+        self.assertFalse(
+            (self.repo / "rustup-args").exists(),
+            "A rejected argument must not call rustup",
+        )
+        self.assertFalse(
+            (self.repo / "prefix").exists(),
+            "A rejected argument must not unpack the linker",
         )
 
     def test_missing_rustup_fails_with_its_diagnostic(self) -> None:
