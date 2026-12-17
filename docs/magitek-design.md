@@ -226,8 +226,9 @@ Wireframe tasks do not gate it. The roadmap records each unconditional gate as
 a project-qualified `Depends on Wireframe` clause that `mapsplice` exports to
 `external_requires`, with the `Wireframe` alias bound to `leynos/wireframe`;
 conditional gates stay as prose until task 1.2.6 resolves that selection.
-Wireframe's own prerequisites apply transitively: tasks 21.8.1–21.8.4 also need
-Wireframe tasks 21.1.1–21.1.3 and 21.2.1, and task 21.8.5 needs 21.2.2.
+Wireframe's own prerequisites apply transitively: task 21.8.1 needs Wireframe
+tasks 21.1.1 and 21.1.3; tasks 21.8.2–21.8.4 also need 21.1.2 and 21.2.1; and
+task 21.8.5 needs 21.2.2.
 
 Magitek retains everything that gives the mechanisms ACP meaning:
 
