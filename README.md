@@ -57,9 +57,9 @@ choice needs evidence from the required failure cases.
 
 Beneath that protocol engine, Magitek plans to obtain resource budgeting and
 stream parsing from [Wireframe][wireframe]. The Wireframe work that delivers
-those primitives is still proposed, so the [roadmap][roadmap] names the
-Wireframe task that blocks each Magitek task. [ADR 0001][adr-0001] records the
-decision.
+those primitives is still proposed, so the [roadmap][roadmap] records each
+unconditional Wireframe gate with a project-qualified `Depends on Wireframe`
+clause. [ADR 0001][adr-0001] records the decision.
 
 ______________________________________________________________________
 

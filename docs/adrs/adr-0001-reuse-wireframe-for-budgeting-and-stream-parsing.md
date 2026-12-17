@@ -107,9 +107,12 @@ rejects it on the same evidence as the other engines.
 
 [Design §3.3](../magitek-design.md#33-wireframe-reuse-and-adoption-gates) maps
 each mechanism to its Wireframe contract and gating task. The
-[roadmap](../roadmap.md) records the blocking Wireframe task against each
-Magitek task. [Wireframe issue 929][wireframe-adoption-issue] sets out the
-corresponding pathway and open issues in Wireframe.
+[roadmap](../roadmap.md) records each unconditional gate in the owning Magitek
+task as a project-qualified `Depends on Wireframe` clause that `mapsplice`
+exports to `external_requires`; the `Wireframe` alias binds to
+`leynos/wireframe`, and conditional gates stay as prose until task 1.2.6
+resolves that selection. [Wireframe issue 929][wireframe-adoption-issue] sets
+out the corresponding pathway and open issues in Wireframe.
 
 ## Goals and non-goals
 
