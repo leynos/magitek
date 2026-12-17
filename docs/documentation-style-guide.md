@@ -837,6 +837,21 @@ This hierarchy should align with the GIST framework:
 - **Dependencies:** Note non-linear dependencies explicitly. Where a task
   depends on another task outside its immediate sequence, cite the dependency
   using dotted notation (e.g. “Requires 2.3.1”).
+- **Upstream dependencies:** Record an upstream project gate with a
+  project-qualified `Depends on` clause on a direct task bullet, for example
+  `- Requires 1.1.1 and depends on Wireframe 21.8.1.` `mapsplice` exports each
+  complete clause into the task's `external_requires` array as a selector with
+  a project alias, a start anchor, and an optional inclusive end. It preserves
+  the selector and does not look up the other repository or expand a range; the
+  consumer binds the alias to a repository and revision. Only complete
+  project-qualified clauses create selectors, so unqualified prose such as
+  `Depends on 9.1.` stays ordinary text. Local `Requires` entries name tasks in
+  the same roadmap only. Bind each alias to its repository: `Wireframe` names
+  `leynos/wireframe`. Keep explanatory text, including what the upstream task
+  delivers and any pinning condition, in a separate bullet. A conditional
+  upstream gate stays as prose naming its condition and upstream task until the
+  deciding task resolves it, because `external_requires` has no conditional
+  selector form.
 - **Success criteria:** Include explicit success criteria only where not
   immediately obvious from the task description.
 - **Design document citations:** Where applicable, cite the relevant design
