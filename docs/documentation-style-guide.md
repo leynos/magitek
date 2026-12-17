@@ -849,8 +849,9 @@ This hierarchy should align with the GIST framework:
   the same roadmap only. Bind each alias to its repository: `Wireframe` names
   `leynos/wireframe`. Keep explanatory text, including what the upstream task
   delivers and any pinning condition, in a separate bullet. A conditional
-  upstream gate stays as prose naming its condition and upstream task until the
-  deciding task resolves it, because `external_requires` has no conditional
+  upstream gate stays as prose naming its condition, the upstream task, and
+  that the upstream task must complete before the dependent task starts, until
+  the deciding task resolves it, because `external_requires` has no conditional
   selector form.
 - **Success criteria:** Include explicit success criteria only where not
   immediately obvious from the task description.

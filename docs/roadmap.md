@@ -245,9 +245,9 @@ parsing policy. See [magitek-design.md](magitek-design.md) §§5–6.
 - [ ] 2.2.3. Implement a single bounded writer with submission evidence.
   - Requires 1.1.3, 2.1.2, and 2.2.2 and depends on Wireframe 21.8.4.
   - Wireframe 21.8.4 delivers bounded encoding.
-  - Conditional: Wireframe 21.8.6 (publication evidence and
-    pressure-independent closure) applies only if task 1.2.6 selects
-    Wireframe's duplex session driver.
+  - Conditional: if task 1.2.6 selects Wireframe's duplex session driver,
+    Wireframe 21.8.6 (publication evidence and pressure-independent closure)
+    must be complete before this task starts.
   - See [magitek-design.md](magitek-design.md) §§6 and 9.
   - Success: output retains charges through short writes and a deadline that
     includes queue time; possible transmission produces uncertainty. The
@@ -262,9 +262,9 @@ for the local consumer. See [magitek-design.md](magitek-design.md) §§4–7 and
 
 - [ ] 2.3.1. Route the selected engine through the audited bounded path.
   - Requires 1.2.6, 2.2.2, and 2.2.3.
-  - Conditional: Wireframe 21.8.5 (supplied transport halves and role-neutral
-    driver interfaces) applies only if task 1.2.6 selects Wireframe's duplex
-    session driver.
+  - Conditional: if task 1.2.6 selects Wireframe's duplex session driver,
+    Wireframe 21.8.5 (supplied transport halves and role-neutral driver
+    interfaces) must be complete before this task starts.
   - See [magitek-design.md](magitek-design.md) §§3, 5, and 7.
   - Success: adapters preserve charges instead of pumping into an unbounded
     SDK queue; instrumentation covers internal session buffers and task
@@ -279,9 +279,9 @@ for the local consumer. See [magitek-design.md](magitek-design.md) §§4–7 and
     neither accumulate tombstones/routes nor let late replies revive operations.
 - [ ] 2.3.3. Implement independent reader, writer, and dispatch progress rules.
   - Requires 2.3.2.
-  - Conditional: Wireframe 21.8.5 (supplied transport halves and role-neutral
-    driver interfaces) applies only if task 1.2.6 selects Wireframe's duplex
-    session driver.
+  - Conditional: if task 1.2.6 selects Wireframe's duplex session driver,
+    Wireframe 21.8.5 (supplied transport halves and role-neutral driver
+    interfaces) must be complete before this task starts.
   - See [magitek-design.md](magitek-design.md) §§4, 6, and 7.
   - Success: ordered handlers perform bounded capture only; expensive work runs
     outside the driver. Saturation produces selective waiting or explicit
@@ -399,9 +399,9 @@ for host-owned journals and supervisors. See
 
 - [ ] 3.2.1. Implement request cancellation and prompt cancellation separately.
   - Requires 2.2.3, 2.3.2, and 2.4.2.
-  - Conditional: Wireframe 21.8.6 (publication evidence and
-    pressure-independent closure) applies only if task 1.2.6 selects
-    Wireframe's duplex session driver.
+  - Conditional: if task 1.2.6 selects Wireframe's duplex session driver,
+    Wireframe 21.8.6 (publication evidence and pressure-independent closure)
+    must be complete before this task starts.
   - See [magitek-design.md](magitek-design.md) §§8–9.
   - Success: drop, withdrawal, cancellation intent, and peer stop reason remain
     distinct. Extend the FizzBee model over the atomic publication/cancel
@@ -410,9 +410,9 @@ for host-owned journals and supervisors. See
     a host turn budget remains explicit.
 - [ ] 3.2.2. Implement explicit close and selective-stall termination.
   - Requires 3.1.1 and 3.2.1.
-  - Conditional: Wireframe 21.8.6 (publication evidence and
-    pressure-independent closure) applies only if task 1.2.6 selects
-    Wireframe's duplex session driver.
+  - Conditional: if task 1.2.6 selects Wireframe's duplex session driver,
+    Wireframe 21.8.6 (publication evidence and pressure-independent closure)
+    must be complete before this task starts.
   - See [magitek-design.md](magitek-design.md) §§6, 9, and 11.
   - Success: write, dispatch, callback, and consumer stalls produce distinct
     bounded outcomes; close settles waiters and pending calls once. Extend the
