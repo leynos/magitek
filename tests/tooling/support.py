@@ -87,6 +87,13 @@ def child_environment(source: Mapping[str, str]) -> dict[str, str]:
     }
 
 
+# Read the channel from the pin the fixtures copy, so updating the toolchain
+# does not leave these tests on a stale nightly.
+TOOLCHAIN = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))[
+    "toolchain"
+]["channel"]
+
+
 class RepositoryTest(unittest.TestCase):
     """Own a repository and child environment that are restored after a test."""
 
@@ -96,10 +103,7 @@ class RepositoryTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.repo = Path(directory.name)
         self.env = child_environment(os.environ)
-        # Read the channel from the pin the fixture copies, so updating the
-        # toolchain does not leave these tests on a stale nightly.
-        pin = tomllib.loads((ROOT / "rust-toolchain.toml").read_text(encoding="utf-8"))
-        self.env["RUSTUP_TOOLCHAIN"] = pin["toolchain"]["channel"]
+        self.env["RUSTUP_TOOLCHAIN"] = TOOLCHAIN
         for name in (
             "Makefile",
             "rust-toolchain.toml",
