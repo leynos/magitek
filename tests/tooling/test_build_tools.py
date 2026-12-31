@@ -10,7 +10,7 @@ in `test_installer.py`.
 
 import shutil
 
-from support import CommandOptions, RepositoryTest
+from support import TOOLCHAIN, CommandOptions, RepositoryTest
 
 
 class BuildToolsTests(RepositoryTest):
@@ -45,7 +45,7 @@ class BuildToolsTests(RepositoryTest):
         installed: str | None = None,
     ) -> None:
         """Fake only the queries accepted by a read-only preflight."""
-        channel = "nightly-2026-11-12" if toolchain else "stable"
+        channel = TOOLCHAIN if toolchain else "stable"
         components = installed or (
             "clippy\nllvm-tools\nrustfmt"
             if component
